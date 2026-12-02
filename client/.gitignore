@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# Local Stadia Maps credential
+/assets/maps/stadia_maps_key.local
+
 # IntelliJ related
 *.iml
 *.ipr

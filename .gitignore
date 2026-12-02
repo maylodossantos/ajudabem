@@ -1,3 +1,6 @@
 .idea/
 dbml-error.log
 *.dbml
+
+# Cópia local da base de apresentação
+10-base.sql.gz

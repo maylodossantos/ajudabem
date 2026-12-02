@@ -1,6 +1,12 @@
 # AjudaBem
 
-Aplicativo Android em Flutter para apoiar a gestão de ONGs. Neste momento, o projeto está na fase de estruturação e mocks de tela, preparando a base para a implementação futura dos datasources.
+Aplicativo Android em Flutter integrado à API do AjudaBem. Para rodar com as contas e os dados fictícios de Cascavel, consulte o [guia da apresentação](../README.md).
+
+## Mapas no ambiente local
+
+Salve apenas a chave do Stadia Maps em `assets/maps/stadia_maps_key.local`
+e execute `flutter run`. O Git ignora esse arquivo. Para fornecer a chave
+no build, use a definição Dart `STADIA_MAPS_API_KEY`, que tem precedência.
 
 ## Arquitetura
 

@@ -222,7 +222,26 @@ Para remover os containers preservando os volumes:
 docker compose down
 ```
 
-O banco e o modelo ficam em volumes Docker e são reutilizados nos próximos inícios. **Não use `docker compose down -v` para uma parada normal**: essa opção remove os volumes do projeto, incluindo os dados do banco e o modelo baixado.
+No modo persistente padrão, o banco e o modelo ficam em volumes Docker e são reutilizados nos próximos inícios. **Não use `docker compose down -v` para uma parada normal**: essa opção remove os volumes do projeto, incluindo os dados do banco e o modelo baixado.
+
+### Modo de apresentação com reinício limpo
+
+Para instalar a demonstração em outro computador, siga o [guia de transferência e execução](../README.md).
+
+No modo de apresentação, o arquivo local `.env` seleciona `docker-compose.yml` e `compose.demo.yml`. A cada início do container, o PostgreSQL restaura `10-base.sql.gz` em memória e executa as cargas SQL do volume `ajudabem-apresentacao-base`. Essas cargas preparam o mutirão da primeira ONG, os focos de Cascavel e a notícia do feed. O banco persistente e o modelo Ollama têm volumes próprios.
+
+O arquivo local `api/.env` usa estas duas linhas:
+
+```dotenv
+COMPOSE_PATH_SEPARATOR=;
+COMPOSE_FILE=docker-compose.yml;compose.demo.yml
+```
+
+Ao alternar entre os dois modos, execute `docker compose down` antes de mudar o arquivo e `docker compose up -d` depois. Isso recria o container do PostgreSQL com a montagem correta. Para reproduzir esta apresentação em outro computador, coloque a cópia do banco como `10-base.sql.gz` no volume externo e copie os arquivos SQL da pasta `demo/` para a raiz desse mesmo volume. A cada início, o PostgreSQL restaura a cópia e carrega os casos do Mapa de Focos e a notícia sobre o mutirão de alimentos.
+
+- Após um ensaio, use `docker compose restart db` para voltar à base, ou `docker compose stop` seguido de `docker compose start`. Se usar `docker compose down`, recrie os serviços com `docker compose up -d`.
+- As alterações feitas no banco durante o ensaio, incluindo candidaturas, desaparecem ao parar o PostgreSQL. Aguarde o serviço `db` ficar saudável antes de voltar ao aplicativo. A API Java continua rodando fora do Docker e deve ser iniciada normalmente após reiniciar o computador.
+- Para voltar ao banco persistente, siga a troca de modo acima e retire as duas linhas do `.env`. A cópia-base da apresentação permanece disponível.
 
 ## 9. Problemas comuns
 
