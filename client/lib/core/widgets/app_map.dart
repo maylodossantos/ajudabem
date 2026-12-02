@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../geo/geo_point.dart';
+import '../network/stadia_maps_config.dart';
 import '../services/last_location_store.dart';
 import '../services/location_service.dart';
 import '../theme/app_colors.dart';
@@ -68,8 +69,7 @@ class AppMap extends StatefulWidget {
   }
 
   static TileLayer tileLayer() => TileLayer(
-    urlTemplate:
-        'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png',
+    urlTemplate: StadiaMapsConfig.tileUrlTemplate,
     userAgentPackageName: 'com.example.ajuda_bem',
     keepBuffer: 4,
     panBuffer: 1,

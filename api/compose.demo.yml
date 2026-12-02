@@ -1,0 +1,35 @@
+# Baseline is captured once from the presentation database and mounted read-only.
+services:
+  db:
+    restart: unless-stopped
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs:
+          size: 536870912
+      - type: volume
+        source: apresentacao-base
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        volume:
+          nocopy: true
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        grep -Eq '^[^ ]+ /var/lib/postgresql/data tmpfs ' /proc/mounts || { echo "Para ativar a apresentação, recrie o container db sem reutilizar a montagem anterior." >&2; exit 1; }
+        test -s /docker-entrypoint-initdb.d/10-base.sql.gz || { echo "Base da apresentação ausente" >&2; exit 1; }
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+
+  maildev:
+    restart: unless-stopped
+
+  ollama:
+    restart: unless-stopped
+
+volumes:
+  apresentacao-base:
+    external: true
+    name: ajudabem-apresentacao-base

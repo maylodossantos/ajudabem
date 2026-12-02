@@ -34,7 +34,6 @@ class CareMapPage extends StatefulWidget {
 class _CareMapPageState extends State<CareMapPage> {
   late final CareMapStore _store;
   final _map = MapController();
-  bool _onMe = false;
 
   String? get _token => widget.token ?? Modular.get<LoginStore>().authToken;
 
@@ -52,13 +51,21 @@ class _CareMapPageState extends State<CareMapPage> {
       return;
     }
     await _store.load(token);
-    final first = _store.cases.where((person) => person.hasLocation);
-    if (mounted && !_onMe && first.isNotEmpty) {
-      _map.move(
-        LatLng(first.first.latitude!, first.first.longitude!),
-        AppMap.streetZoom,
-      );
+    if (!mounted || _store.foci.isEmpty) return;
+    final points = [
+      for (final focus in _store.foci) LatLng(focus.latitude, focus.longitude),
+    ];
+    if (points.length == 1) {
+      _map.move(points.single, AppMap.streetZoom);
+      return;
     }
+    _map.fitCamera(
+      CameraFit.coordinates(
+        coordinates: points,
+        padding: const EdgeInsets.fromLTRB(36, 84, 36, 64),
+        maxZoom: AppMap.streetZoom,
+      ),
+    );
   }
 
   Future<void> _assume() async {
@@ -94,7 +101,7 @@ class _CareMapPageState extends State<CareMapPage> {
             showTiles: widget.showTiles,
             isLoading: _store.isLoading,
             onTapEmpty: () => _store.select(null),
-            onLocated: (_) => _onMe = true,
+            centerOnMe: false,
             top: Container(
               color: Theme.of(context).scaffoldBackgroundColor,
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
